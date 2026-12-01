@@ -35,6 +35,7 @@ ALTER TABLE licenses FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Service role can manage licenses" ON licenses;
 DROP POLICY IF EXISTS "Anyone can verify a license by key" ON licenses;
 DROP POLICY IF EXISTS "Anyone can lookup by email" ON licenses;
+REVOKE ALL ON public.licenses FROM anon, authenticated;
 
 -- Service role (used by /api/pesapal-webhook serverless function) has full access
 CREATE POLICY "Service role can manage licenses"
@@ -48,19 +49,16 @@ CREATE POLICY "Service role can manage licenses"
 CREATE OR REPLACE FUNCTION verify_license(p_license_key TEXT, p_hwid TEXT)
 RETURNS TABLE(id BIGINT, tier TEXT, is_active BOOLEAN, amount_paid INTEGER)
 LANGUAGE sql SECURITY DEFINER
+SET search_path = ''
 AS $$
-  SELECT id, tier, is_active, amount_paid
-  FROM licenses
-  WHERE license_key = p_license_key AND hwid = p_hwid AND is_active = TRUE;
+  SELECT l.id, l.tier, l.is_active, l.amount_paid
+  FROM public.licenses AS l
+  WHERE l.license_key = p_license_key AND l.hwid = p_hwid AND l.is_active = TRUE;
 $$;
-GRANT EXECUTE ON FUNCTION verify_license(TEXT, TEXT) TO anon, authenticated;
+REVOKE ALL ON FUNCTION public.verify_license(TEXT, TEXT) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.verify_license(TEXT, TEXT) TO anon, authenticated;
 
--- Anon users can only verify a specific license (not list all)
--- (No direct SELECT policy on licenses table — verification goes through verify_license() function)
-CREATE POLICY "Anyone can verify a license by key"
-  ON licenses FOR SELECT
-  TO anon, authenticated
-  USING (license_key IS NOT NULL);  -- never expose rows without a license_key lookup
+-- License checks go through the function; callers cannot enumerate license rows.
 
 -- ─── AUDIT LOG TABLE (optional — for tracking webhook calls) ──────
 CREATE TABLE IF NOT EXISTS pesapal_ipn_log (
@@ -120,10 +118,7 @@ CREATE INDEX IF NOT EXISTS business_ads_tier_idx ON business_ads (tier);
 ALTER TABLE business_ads ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Anyone can view active ads" ON business_ads;
-CREATE POLICY "Anyone can view active ads"
-  ON business_ads FOR SELECT
-  TO anon, authenticated
-  USING (status = 'active');
+REVOKE SELECT ON public.business_ads FROM anon, authenticated;
 
 DROP POLICY IF EXISTS "Service role can manage business_ads" ON business_ads;
 CREATE POLICY "Service role can manage business_ads"
@@ -149,10 +144,7 @@ CREATE TABLE IF NOT EXISTS donors (
 ALTER TABLE donors ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Anyone can view verified donors" ON donors;
-CREATE POLICY "Anyone can view verified donors"
-  ON donors FOR SELECT
-  TO anon, authenticated
-  USING (true);  -- show all donors (verification flag is shown to user)
+REVOKE SELECT ON public.donors FROM anon, authenticated;
 
 DROP POLICY IF EXISTS "Service role can manage donors" ON donors;
 CREATE POLICY "Service role can manage donors"
@@ -185,10 +177,7 @@ CREATE INDEX IF NOT EXISTS donor_institutions_status_idx ON donor_institutions (
 ALTER TABLE donor_institutions ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Anyone can view active institution listings" ON donor_institutions;
-CREATE POLICY "Anyone can view active institution listings"
-  ON donor_institutions FOR SELECT
-  TO anon, authenticated
-  USING (status = 'active');
+REVOKE SELECT ON public.donor_institutions FROM anon, authenticated;
 
 DROP POLICY IF EXISTS "Service role can manage donor_institutions" ON donor_institutions;
 CREATE POLICY "Service role can manage donor_institutions"
@@ -277,10 +266,7 @@ CREATE INDEX IF NOT EXISTS subscriptions_product_tier_idx ON subscriptions (prod
 ALTER TABLE subscriptions ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "Anyone can read their own subscriptions" ON subscriptions;
-CREATE POLICY "Anyone can read their own subscriptions"
-  ON subscriptions FOR SELECT
-  TO anon, authenticated
-  USING (true);  -- allows the user to verify their own subscription status by email
+REVOKE SELECT ON public.subscriptions FROM anon, authenticated;
 
 DROP POLICY IF EXISTS "Service role can manage subscriptions" ON subscriptions;
 CREATE POLICY "Service role can manage subscriptions"

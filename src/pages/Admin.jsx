@@ -6,6 +6,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { supabase } from '../lib/supabase.js';
 
 export default function Admin() {
   const navigate = useNavigate();
@@ -63,16 +64,18 @@ export default function Admin() {
     setResult(null);
 
     try {
-      const res = await fetch('/api/pesapal-webhook', {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (!accessToken) throw new Error('Sign in again before creating a license.');
+      const res = await fetch('/api/admin-create-license', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
         body: JSON.stringify({
-          status: 'COMPLETED',
-          merchant_reference: form.hwid,
+          hwid: form.hwid,
           email: form.email,
           customer_name: form.customer_name || 'Customer',
-          amount: Number(form.amount),
-          order_tracking_id: form.payment_reference || 'MANUAL-' + Date.now()
+          tier: form.tier,
+          payment_reference: form.payment_reference,
         })
       });
       const data = await res.json();

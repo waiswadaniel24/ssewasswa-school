@@ -6,6 +6,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { supabase } from '../lib/supabase.js';
 
 export default function QuickLicense() {
   const navigate = useNavigate();
@@ -35,17 +36,18 @@ export default function QuickLicense() {
     setResult(null);
 
     try {
-      const amount = tier === 'PREM' ? 300000 : 150000;
-      const res = await fetch('/api/pesapal-webhook', {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (!accessToken) throw new Error('Sign in again before creating a license.');
+      const res = await fetch('/api/admin-create-license', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
         body: JSON.stringify({
-          status: 'COMPLETED',
-          merchant_reference: hwid.trim(),
+          hwid: hwid.trim(),
           email: email.trim(),
           customer_name: name.trim() || 'Customer',
-          amount: amount,
-          order_tracking_id: 'QUICK-' + Date.now()
+          tier,
+          payment_reference: 'QUICK-' + Date.now(),
         })
       });
       const data = await res.json();

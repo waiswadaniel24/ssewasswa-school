@@ -128,7 +128,7 @@ export default function Login() {
                     navigate(nextParam);
                 } else { setError('Invalid Paycode'); }
             } else if (hasSupabase) {
-                var sRes = await supabase.from('students')
+                var sRes = await supabase.from('erp_students')
                     .select('id, first_name, last_name, paycode')
                     .eq('paycode', username)
                     .eq('status', 'Active')

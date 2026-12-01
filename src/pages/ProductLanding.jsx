@@ -160,18 +160,7 @@ export default function ProductLanding() {
   const handleSubscribe = async (plan) => {
     setSelectedPlan(plan);
     setPaymentStep('methods');
-    // Generate unique payment reference code for auto-matching
-    try {
-      const refRes = await fetch('/api/create-reference', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tier: plan.tier, email: email || (user && user.email) || '', customer_name: customerName || (user && user.username) || '' })
-      });
-      const refData = await refRes.json();
-      if (refData.success) {
-        setPaymentRef(refData.reference);
-      }
-    } catch (e) { /* reference generation failed — customer can still pay manually */ }
+    setPaymentRef('');
     setError('');
     setManualInstructions(null);
     setPesapalRedirect(null);
@@ -190,13 +179,32 @@ export default function ProductLanding() {
     setLoading(true);
     setError('');
     try {
+      const referenceResponse = await fetch('/api/create-reference', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tier: selectedPlan.tier,
+          hwid,
+          email,
+          customer_name: customerName,
+        }),
+      });
+      const referenceData = await referenceResponse.json();
+      if (!referenceResponse.ok || !referenceData.success) {
+        throw new Error(referenceData.error || 'Could not create a payment reference.');
+      }
+      setPaymentRef(referenceData.reference);
+
       const res = await fetch('/api/pesapal-initiate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           tier: selectedPlan.tier,
-          hwid, email, customer_name: customerName
-        })
+          reference: referenceData.reference,
+          hwid,
+          email,
+          customer_name: customerName,
+        }),
       });
       const data = await res.json();
       if (data.status === 'pesapal' && data.redirect_url) {
@@ -402,7 +410,7 @@ export default function ProductLanding() {
               <div style={{ textAlign: 'center', marginBottom: 32 }}>
                 <div style={{ color: '#61d3a5', fontWeight: 700, letterSpacing: '.12em', fontSize: 12, textTransform: 'uppercase' }}>Subscription</div>
                 <h2 style={{ fontSize: 30, margin: '12px 0' }}>{selectedPlan.name} — {formatUGX(selectedPlan.price)}{selectedPlan.period}</h2>
-                <button onClick={() => { setSelectedPlan(null); setPaymentStep('plans'); }} style={{ background: 'transparent', color: '#8fb3c9', border: '1px solid #2c4a64', borderRadius: 999, padding: '8px 16px', cursor: 'pointer', fontSize: 13 }}>
+                <button onClick={() => { setSelectedPlan(null); setPaymentStep('plans'); setPaymentRef(''); }} style={{ background: 'transparent', color: '#8fb3c9', border: '1px solid #2c4a64', borderRadius: 999, padding: '8px 16px', cursor: 'pointer', fontSize: 13 }}>
                   ← Choose a different plan
                 </button>
               </div>
@@ -481,6 +489,7 @@ export default function ProductLanding() {
                   <div style={{ padding: 16, background: '#0c273d', borderRadius: 8, fontSize: 14 }}>
                     <p style={{ margin: '0 0 12px', fontWeight: 700, color: '#61d3a5' }}>Manual payment instructions</p>
                     <p style={{ margin: '0 0 12px' }}>{manualInstructions.instructions}</p>
+                    {paymentRef && <p style={{ margin: '0 0 12px' }}>Payment reference: <code>{paymentRef}</code></p>}
                     <p style={{ margin: 0 }}>
                       <a href={`https://wa.me/256752971118?text=${encodeURIComponent('I want to subscribe to ' + selectedPlan.name + ' (' + formatUGX(selectedPlan.price) + '). My HWID is: ' + hwid + '. My email is: ' + email)}`}
                          target="_blank" rel="noreferrer" style={{ color: '#61d3a5', fontWeight: 700 }}>

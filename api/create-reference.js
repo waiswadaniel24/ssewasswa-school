@@ -1,15 +1,12 @@
-// /api/create-reference.js — Generates a unique payment reference code
-// Customer uses this code as the "reason" when paying via MoMo
-// The reference is linked to the customer email + tier in the licenses table
-// When payment SMS arrives (via SMS Forwarder) → webhook finds the reference → generates license → emails customer
-
 const { createClient } = require('@supabase/supabase-js');
 const crypto = require('crypto');
 
-const supabase = createClient(
-  process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY
-);
+const TIERS = {
+  ORD: { amount: 150000 },
+  PREM: { amount: 300000 },
+};
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const HWID_PATTERN = /^[A-Za-z0-9._:-]{6,160}$/;
 
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -18,50 +15,69 @@ module.exports = async (req, res) => {
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
 
-  const { email, tier, customer_name, hwid } = req.body || {};
-  if (!email || !tier) {
-    return res.status(400).json({ error: 'Email and tier are required' });
+  const body = typeof req.body === 'string' ? (() => { try { return JSON.parse(req.body); } catch { return {}; } })() : req.body || {};
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+  const tier = body.tier;
+  const hwid = typeof body.hwid === 'string' ? body.hwid.trim() : '';
+  const customerName = typeof body.customer_name === 'string' ? body.customer_name.trim().slice(0, 120) : '';
+
+  if (!EMAIL_PATTERN.test(email) || email.length > 254) {
+    return res.status(400).json({ error: 'A valid email is required' });
+  }
+  if (!TIERS[tier]) return res.status(400).json({ error: 'Invalid subscription tier' });
+  if (!HWID_PATTERN.test(hwid)) return res.status(400).json({ error: 'A valid device ID is required' });
+
+  const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
+  if (!supabaseUrl || !serviceKey) {
+    return res.status(503).json({ error: 'Payment registration is temporarily unavailable' });
   }
 
-  const amount = tier === 'PREM' ? 300000 : 150000;
-
-  // Generate unique reference code: SSEW-XXXX (6 chars, easy to type as payment reason)
-  const refCode = 'SSEW-' + crypto.randomBytes(3).toString('hex').toUpperCase();
+  const supabase = createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const reference = `SSEW-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
 
   try {
-    // Save to licenses table with is_active=false (pending payment)
-    // Use the reference code as the HWID (so we can look it up when SMS arrives)
-    const { data, error } = await supabase.from('licenses').upsert([{
-      hwid: refCode,  // Use reference code as HWID for lookup
-      email: email,
-      customer_name: customer_name || 'Customer',
-      tier: tier,
-      amount_paid: 0,  // 0 until payment confirmed
-      is_active: false,  // Inactive until payment confirmed
-      license_key: null,  // No license key yet
-      payment_reference: refCode,
-      created_at: new Date().toISOString()
-    }], { onConflict: 'hwid' }).select();
+    const { data: existing, error: lookupError } = await supabase
+      .from('licenses')
+      .select('id, is_active, license_key')
+      .eq('hwid', hwid)
+      .maybeSingle();
+    if (lookupError) throw lookupError;
+    if (existing?.is_active || existing?.license_key) {
+      return res.status(409).json({ error: 'This device already has a license. Contact support for renewal.' });
+    }
 
-    if (error) throw error;
+    const pending = {
+      hwid,
+      email,
+      customer_name: customerName || 'Customer',
+      tier,
+      amount_paid: 0,
+      is_active: false,
+      license_key: null,
+      payment_reference: reference,
+      created_at: new Date().toISOString(),
+    };
+    const result = existing
+      ? await supabase.from('licenses').update(pending).eq('id', existing.id).eq('is_active', false).select('id').maybeSingle()
+      : await supabase.from('licenses').insert(pending).select('id').single();
+    if (result.error) throw result.error;
+    if (!result.data) return res.status(409).json({ error: 'Could not reserve this device for payment. Please try again.' });
 
-    return res.status(200).json({
+    const amount = TIERS[tier].amount;
+    return res.status(201).json({
       success: true,
-      reference: refCode,
-      amount: amount,
-      tier: tier,
+      reference,
+      amount,
+      tier,
       mtn_number: '0789736737',
       airtel_number: '0752971118',
-      instructions: `Pay UGX ${amount.toLocaleString()} to MTN ${'0789736737'} or Airtel ${'0752971118'}. Use "${refCode}" as the payment reason. Your license key will be emailed to ${email} automatically after payment.`,
-      note: 'You will receive your license key via email within 1-2 minutes after payment.'
+      instructions: `Pay UGX ${amount.toLocaleString()} to MTN 0789736737 or Airtel 0752971118. Use ${reference} as the payment reference.`,
     });
-  } catch (err) {
-    console.error('[create-reference] Error:', err.message);
-    return res.status(200).json({
-      success: false,
-      error: 'Could not create reference. Please try manual payment.',
-      mtn_number: '0789736737',
-      airtel_number: '0752971118'
-    });
+  } catch (error) {
+    console.error('[create-reference] Pending payment creation failed:', error.message);
+    return res.status(503).json({ error: 'Could not create a payment reference. Please try again.' });
   }
 };
