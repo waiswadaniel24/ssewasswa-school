@@ -43,7 +43,6 @@ export default function SchoolSignup() {
                 options: {
                     data: {
                         username: form.adminName || form.adminEmail,
-                        role: 'Super Admin',
                         school_id: schoolId
                     }
                 }
@@ -51,21 +50,26 @@ export default function SchoolSignup() {
 
             if (authRes.error) throw new Error(authRes.error.message);
 
-            // 3. Link user to school as Super Admin
-            if (authRes.data.user) {
-                await supabase.from('erp_school_memberships').insert({
+            // 3. Link the account to the school. Do not treat failed writes as success.
+            if (!authRes.data.user) throw new Error('Account creation did not return a user.');
+            var [membershipRes, profileRes] = await Promise.all([
+                supabase.from('erp_school_memberships').insert({
                     user_id: authRes.data.user.id,
                     school_id: schoolId,
                     role: 'Super Admin',
                     is_active: true
-                });
-
-                await supabase.from('erp_profiles').insert({
+                }),
+                supabase.from('erp_profiles').insert({
                     user_id: authRes.data.user.id,
                     school_id: schoolId,
                     role: 'Super Admin',
                     permissions: ['read', 'write', 'delete', 'admin']
-                });
+                })
+            ]);
+            if (membershipRes.error || profileRes.error) {
+                setLoading(false);
+                setError('Your account was created, but school access could not be completed. Do not register again; contact support to finish setup.');
+                return;
             }
 
             setSuccess('School registered! Check ' + form.adminEmail + ' for confirmation link, then sign in.');

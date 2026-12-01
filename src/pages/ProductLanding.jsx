@@ -128,8 +128,10 @@ export default function ProductLanding() {
   // Generate a browser-based HWID for unauthenticated visitors
   useEffect(() => {
     if (window.electronAPI && window.electronAPI.getHwid) {
-      window.electronAPI.getHwid().then((res) => {
-        if (res && res.success && res.hwid) setHwid(res.hwid);
+      window.electronAPI.getHwid().then((result) => {
+        const deviceId = typeof result === 'string' ? result : result?.hwid;
+        if (deviceId) setHwid(deviceId);
+        else generateWebHwid();
       }).catch(() => generateWebHwid());
     } else {
       generateWebHwid();
@@ -295,7 +297,7 @@ export default function ProductLanding() {
             <div style={{ fontSize: 32, marginBottom: 12 }}>🎯</div>
             <h3 style={{ color: '#61d3a5', fontSize: 18, textTransform: 'uppercase', letterSpacing: '.1em', marginBottom: 12 }}>Our Vision</h3>
             <p style={{ fontSize: 20, lineHeight: 1.6, color: '#f7fbff', maxWidth: 700, margin: '0 auto' }}>
-              To be Uganda's most trusted school management platform — empowering every school,
+              To be Uganda&apos;s most trusted school management platform — empowering every school,
               from village nursery to urban university, with affordable digital tools that work
               even without internet.
             </p>
@@ -402,7 +404,7 @@ export default function ProductLanding() {
             <div style={{ textAlign: 'center' }}>
               <h2 style={{ fontSize: 30, margin: '0 0 12px' }}>Payment details</h2>
               <p style={{ color: '#8fb3c9', fontSize: 16, lineHeight: 1.6, maxWidth: 600, margin: '0 auto' }}>
-                Pick a plan above to start the subscription process. You'll see payment options here.
+                Pick a plan above to start the subscription process. You&apos;ll see payment options here.
               </p>
             </div>
           ) : (
@@ -504,7 +506,7 @@ export default function ProductLanding() {
                   <ol style={{ margin: '6px 0 0 18px', padding: 0 }}>
                     <li>Pay {formatUGX(selectedPlan.price)} via any method above.</li>
                     <li>Send your payment screenshot + HWID via WhatsApp to <strong>+256 752 971 118</strong> (or email).</li>
-                    <li>We'll generate a license key bound to your HWID + email it to you.</li>
+                    <li>We&apos;ll generate a license key bound to your HWID + email it to you.</li>
                     <li>Download the desktop app, open the Activation page, paste your key → done!</li>
                   </ol>
                 </div>
@@ -583,12 +585,12 @@ export default function ProductLanding() {
             <div style={{ background: '#fff', border: '1px solid #dce7ed', borderRadius: 12, padding: 18, textAlign: 'left' }}>
               <div style={{ color: '#16865e', fontWeight: 700, fontSize: 13, textTransform: 'uppercase', marginBottom: 6 }}>📦 Step 2</div>
               <strong>Install on Windows</strong>
-              <p style={{ fontSize: 13, color: '#587080', margin: '6px 0 0', lineHeight: 1.5 }}>"Ssewasswa School ERP V10 Setup.exe" — double-click to install.</p>
+              <p style={{ fontSize: 13, color: '#587080', margin: '6px 0 0', lineHeight: 1.5 }}>&quot;Ssewasswa School ERP V10 Setup.exe&quot; — double-click to install.</p>
             </div>
             <div style={{ background: '#fff', border: '1px solid #dce7ed', borderRadius: 12, padding: 18, textAlign: 'left' }}>
               <div style={{ color: '#16865e', fontWeight: 700, fontSize: 13, textTransform: 'uppercase', marginBottom: 6 }}>🔑 Step 3</div>
               <strong>Activate license</strong>
-              <p style={{ fontSize: 13, color: '#587080', margin: '6px 0 0', lineHeight: 1.5 }}>"Subscribe" above to get your key, then paste on Activation page.</p>
+              <p style={{ fontSize: 13, color: '#587080', margin: '6px 0 0', lineHeight: 1.5 }}>&quot;Subscribe&quot; above to get your key, then paste on Activation page.</p>
             </div>
           </div>
         </div>

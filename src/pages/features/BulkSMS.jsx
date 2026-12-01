@@ -28,7 +28,7 @@ export default function BulkSMS() {
   return (
     <div className="page-container">
       <h1 className="page-title">📱 Bulk SMS Campaigns</h1>
-      <p style={{ color: '#666', fontSize: 14, marginBottom: 24 }}>Send bulk SMS via Africa's Talking to parents, staff, or any contacts.</p>
+      <p style={{ color: '#666', fontSize: 14, marginBottom: 24 }}>Send bulk SMS via Africa&apos;s Talking to parents, staff, or any contacts.</p>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
         <div>
           <label style={{ display: 'block', marginBottom: 6, fontWeight: 600, fontSize: 13 }}>Recipients (one per line or comma-separated)</label>

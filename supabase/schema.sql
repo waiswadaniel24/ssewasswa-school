@@ -43,9 +43,7 @@ CREATE POLICY "Service role can manage licenses"
   TO service_role
   USING (true) WITH CHECK (true);
 
--- Allow anon read by license_key (for client-side license verification)
--- S5 fix: tightened — anon can only SELECT specific columns, no full-row dump
--- Use a SECURITY DEFINER function for license verification instead of direct table access.
+-- Public license checks go through the scoped SECURITY DEFINER function; direct table reads stay revoked.
 CREATE OR REPLACE FUNCTION verify_license(p_license_key TEXT, p_hwid TEXT)
 RETURNS TABLE(id BIGINT, tier TEXT, is_active BOOLEAN, amount_paid INTEGER)
 LANGUAGE sql SECURITY DEFINER

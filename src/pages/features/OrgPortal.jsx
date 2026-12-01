@@ -1259,7 +1259,7 @@ function TimelineTab({ projects, milestones, onAddMilestone, onRemoveMilestone, 
       cursor.setMonth(cursor.getMonth() + 1);
     }
     return { min, max, total: max - min, months };
-  }, [allDates.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [allDates.length]);
 
   const barGeom = (p) => {
     if (!range || !p.start_date) return null;
@@ -2480,7 +2480,7 @@ function SkillMatchTab({ volunteers, projects, onPatchProject }) {
       const score = requiredSkills.length === 0 ? 0 : (matched.length / requiredSkills.length) * 100;
       return { volunteer: v, matched, missing, extra, score };
     }).sort((a, b) => b.score - a.score || (b.matched.length - a.matched.length));
-  }, [volunteers, project, selectedProject]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [volunteers, project, selectedProject]);
 
   const addRequiredSkill = (skill) => {
     if (!project || !skill.trim()) return;
@@ -2724,7 +2724,7 @@ function MembershipCardsTab({ members, renewals, orgSettings, onPatchSettings })
       .filter((r) => r.member_id === member.membership_id || r.member_id === member.id)
       .sort((a, b) => new Date(b.due_date) - new Date(a.due_date))[0];
     if (latest && latest.due_date) setExpiryDate(latest.due_date);
-  }, [memberId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [memberId]);
 
   const generatePdf = () => {
     if (!member) return setErr('Pick a member first.');

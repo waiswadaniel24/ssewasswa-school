@@ -16,6 +16,7 @@ module.exports = {
     },
     rules: {
         'no-unused-vars': ['warn'],
+        'no-empty': ['error', { allowEmptyCatch: true }],
         'react/prop-types': 'off'
     }
 };

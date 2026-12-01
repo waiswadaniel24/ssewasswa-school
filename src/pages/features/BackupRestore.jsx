@@ -51,7 +51,7 @@ export default function BackupRestore() {
       {restoring && <div style={{ padding: 14, background: '#e8f0fe', color: '#1a73e8', borderRadius: 6, marginBottom: 16 }}>⏳ Restoring...</div>}
       {backups.length === 0 ? (
         <div style={{ textAlign: 'center', padding: 60, color: '#666', background: '#fafafa', borderRadius: 8 }}>
-          <div style={{ fontSize: 48, marginBottom: 12 }}>💾</div><p>No backups yet. Click "Create Backup Now" to make your first backup.</p>
+          <div style={{ fontSize: 48, marginBottom: 12 }}>💾</div><p>No backups yet. Click &quot;Create Backup Now&quot; to make your first backup.</p>
         </div>
       ) : backups.map(b => (
         <div key={b.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 14, marginBottom: 8, borderRadius: 8, background: 'white', border: '1px solid #e0e0e0' }}>

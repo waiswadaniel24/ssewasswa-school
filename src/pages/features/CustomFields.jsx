@@ -35,7 +35,7 @@ export default function CustomFields() {
   return (
     <div className="page-container">
       <h1 className="page-title">🧩 Custom Fields</h1>
-      <p style={{ color: '#666', fontSize: 14, marginBottom: 24 }}>Add custom fields to any entity. Useful for school-specific data like "Religion", "Blood Group", "Previous School".</p>
+      <p style={{ color: '#666', fontSize: 14, marginBottom: 24 }}>Add custom fields to any entity. Useful for school-specific data like &quot;Religion&quot;, &quot;Blood Group&quot;, &quot;Previous School&quot;.</p>
       <div style={{ display: 'flex', gap: 8, marginBottom: 24, flexWrap: 'wrap' }}>
         <select value={entity} onChange={e => setEntity(e.target.value)} style={{ padding: 10, borderRadius: 6, border: '1px solid #ccc', fontSize: 14 }}>
           {entityOptions.map(o => <option key={o}>{o}</option>)}

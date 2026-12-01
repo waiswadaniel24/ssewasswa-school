@@ -187,7 +187,7 @@ export default function ExamBoardPage() {
 
       {candidates.length === 0 ? (
         <div style={{ textAlign: 'center', padding: 40, color: '#666', background: '#f8f9fa', borderRadius: 8 }}>
-          <p>No candidates registered yet. Click "Add Candidate" to register your first candidate.</p>
+          <p>No candidates registered yet. Click &quot;Add Candidate&quot; to register your first candidate.</p>
         </div>
       ) : (
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>

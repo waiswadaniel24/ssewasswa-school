@@ -29,7 +29,7 @@ module.exports = async (req, res) => {
   const { data: authData, error: authError } = await supabase.auth.getUser(token);
   if (authError || !authData.user) return res.status(401).json({ error: 'Invalid session' });
   const user = authData.user;
-  if (user.id !== ADMIN_USER_ID && user.email?.toLowerCase() !== ADMIN_EMAIL) {
+  if (!user.email_confirmed_at || (user.id !== ADMIN_USER_ID && user.email?.toLowerCase() !== ADMIN_EMAIL)) {
     return res.status(403).json({ error: 'Not authorized' });
   }
 
@@ -72,17 +72,23 @@ module.exports = async (req, res) => {
     if (saveResult.error) throw saveResult.error;
     if (!saveResult.data) return res.status(409).json({ error: 'License state changed; refresh and try again' });
 
+    let emailSent = false;
     if (process.env.DEV_EMAIL && process.env.GMAIL_APP_PASS) {
-      const transporter = nodemailer.createTransport({ service: 'gmail', auth: { user: process.env.DEV_EMAIL, pass: process.env.GMAIL_APP_PASS } });
-      await transporter.sendMail({
-        from: `"Ssewasswa Comforts Technologies" <${process.env.DEV_EMAIL}>`,
-        to: email,
-        subject: `Your Ssewasswa ERP ${tier === 'PREM' ? 'Premium' : 'Ordinary'} Activation Key`,
-        html: `<p>Hello ${htmlEscape(customerName)},</p><p>Your license key is:</p><h2 style="font-family:monospace">${licenseKey}</h2>`,
-      });
+      try {
+        const transporter = nodemailer.createTransport({ service: 'gmail', auth: { user: process.env.DEV_EMAIL, pass: process.env.GMAIL_APP_PASS } });
+        await transporter.sendMail({
+          from: `"Ssewasswa Comforts Technologies" <${process.env.DEV_EMAIL}>`,
+          to: email,
+          subject: `Your Ssewasswa ERP ${tier === 'PREM' ? 'Premium' : 'Ordinary'} Activation Key`,
+          html: `<p>Hello ${htmlEscape(customerName)},</p><p>Your license key is:</p><h2 style="font-family:monospace">${licenseKey}</h2>`,
+        });
+        emailSent = true;
+      } catch (emailError) {
+        console.error('[Admin License] Email delivery failed:', emailError.message);
+      }
     }
 
-    return res.status(200).json({ status: 'success', license_key: licenseKey, tier });
+    return res.status(200).json({ status: 'success', license_key: licenseKey, tier, email_sent: emailSent });
   } catch (error) {
     console.error('[Admin License] Creation failed:', error.message);
     return res.status(503).json({ error: 'Could not save the license. Please retry.' });

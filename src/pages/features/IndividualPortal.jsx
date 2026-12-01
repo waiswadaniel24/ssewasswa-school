@@ -1285,7 +1285,6 @@ function NetWorthTab({ state }) {
       next[idx] = snapshot;
       return next;
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [totalAssets, totalLiabilities]);
 
   // Trend line chart data — last 12 months (or however many snapshots we have)

@@ -114,7 +114,7 @@ export default function News() {
       <main style={{ minHeight: '100vh', background: '#071b2f', color: '#f7fbff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Segoe UI', sans-serif", padding: 24 }}>
         <div style={{ textAlign: 'center', maxWidth: 500 }}>
           <div style={{ fontSize: 80, marginBottom: 20 }}>✓</div>
-          <h1 style={{ fontSize: 32, marginBottom: 16 }}>You're subscribed!</h1>
+          <h1 style={{ fontSize: 32, marginBottom: 16 }}>You&apos;re subscribed!</h1>
           <p style={{ color: '#b5c9d7', fontSize: 17, lineHeight: 1.6, marginBottom: 30 }}>
             We will send you weekly news digest to <strong style={{ color: '#fff' }}>{formData.email}</strong> covering:
             {formData.categories.map((c) => NEWS_CATEGORIES.find((n) => n.id === c)?.label).join(', ')}.

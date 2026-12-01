@@ -80,7 +80,7 @@ export default function Welcome() {
             Welcome, {firstName}! 🎉
           </h1>
           <p style={{ color: '#b5c9d7', fontSize: 18, lineHeight: 1.6, maxWidth: 620, margin: '0 auto' }}>
-            Your Ssewasswa Comforts School ERP account is ready. Before you start running your school, let's set up a few essentials so report cards, certificates, and documents carry your school's identity from day one.
+            Your Ssewasswa Comforts School ERP account is ready. Before you start running your school, let&apos;s set up a few essentials so report cards, certificates, and documents carry your school&apos;s identity from day one.
           </p>
         </div>
 

@@ -118,7 +118,7 @@ export default function PortalAuthGate({ portalId, accent = '#1a73e8', children 
                     <div style={{ fontSize: 56, marginBottom: 16 }}>⛔</div>
                     <h1 style={{ margin: '0 0 12px', fontSize: 26, color: '#c62828' }}>Access denied</h1>
                     <p style={{ color: '#444', lineHeight: 1.6, fontSize: 15, margin: '0 0 20px' }}>
-                        You are signed in for <strong>{current.name}</strong>. You can't switch to{' '}
+                        You are signed in for <strong>{current.name}</strong>. You can&apos;t switch to{' '}
                         <strong>{target.name}</strong> without signing out and signing in again.
                     </p>
                     <p style={{ color: '#888', fontSize: 13, margin: '0 0 24px' }}>

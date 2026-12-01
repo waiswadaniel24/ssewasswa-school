@@ -158,7 +158,7 @@ export default function Theatre() {
   return (
     <div style={{ background: C.bg, minHeight: '100vh', color: C.text, padding: '32px', boxSizing: 'border-box' }}>
       <h1 style={{ color: C.green, fontSize: '26px', fontWeight: 700, marginBottom: '6px' }}>🏥 Surgical Theatre</h1>
-      <p style={{ color: C.muted, fontSize: '14px', marginBottom: '20px' }}>Scheduling · Today's Cases · History</p>
+      <p style={{ color: C.muted, fontSize: '14px', marginBottom: '20px' }}>Scheduling · Today&apos;s Cases · History</p>
 
       {msg && <div style={{ padding: '12px 16px', background: msg.includes('✅') ? 'rgba(11,128,67,0.18)' : 'rgba(211,47,47,0.18)', border: `1px solid ${msg.includes('✅') ? C.green : C.red}`, borderRadius: '8px', marginBottom: '16px', color: C.text, fontSize: '14px' }}>{msg}</div>}
 
@@ -250,7 +250,7 @@ export default function Theatre() {
 
       {tab === 'today' && (
         <div style={cardStyle}>
-          <div style={headerStyle}>Today's Cases — {today} ({todaysCases.length})</div>
+          <div style={headerStyle}>Today&apos;s Cases — {today} ({todaysCases.length})</div>
           <div style={{ ...bodyStyle, overflowX: 'auto' }}>
             {todaysCases.length === 0
               ? <p style={{ textAlign: 'center', color: C.muted, padding: '30px 10px' }}>No surgeries scheduled for today ({today}).</p>

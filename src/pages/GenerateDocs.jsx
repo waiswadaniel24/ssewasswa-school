@@ -133,7 +133,7 @@ export default function GenerateDocs() {
             <p style={{ color: '#666', fontSize: 14, marginBottom: 24 }}>
                 Generate report cards, certificates, ID cards, letters, and more — as printable PDFs.
                 {!isDesktop && (
-                    <span style={{ color: '#d32f2f', fontWeight: 600 }}> ⚠️ You're on the web version — actual PDF generation requires the desktop app.</span>
+                    <span style={{ color: '#d32f2f', fontWeight: 600 }}> ⚠️ You&apos;re on the web version — actual PDF generation requires the desktop app.</span>
                 )}
             </p>
 

@@ -54,7 +54,7 @@ export default function FeatureComingSoon({ featureId }) {
     return (
       <div className="page-container">
         <h1 className="page-title">Feature not found</h1>
-        <p>The feature "{featureId}" doesn't exist. <button onClick={() => navigate('/more')} style={{ background: 'none', border: 0, color: '#1a73e8', cursor: 'pointer', textDecoration: 'underline' }}>← Back to More Features</button></p>
+        <p>The feature &quot;{featureId}&quot; doesn&apos;t exist. <button onClick={() => navigate('/more')} style={{ background: 'none', border: 0, color: '#1a73e8', cursor: 'pointer', textDecoration: 'underline' }}>← Back to More Features</button></p>
       </div>
     );
   }

@@ -1,7 +1,7 @@
 // FileName: src/pages/Admin.jsx
 // Admin page — manually trigger license generation when customer pays via MoMo.
 // Usage: Visit /admin → enter HWID + email + tier + amount → click "Generate License"
-// → calls /api/pesapal-webhook to generate + save + email the license key.
+// → calls /api/admin-create-license, which verifies the developer session before issuing a license.
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -337,18 +337,18 @@ export default function Admin() {
             <li>Customer pays you UGX 150k/300k via MTN MoMo (0752 971 118) OR Airtel (0789 736 737).</li>
             <li>Customer sends WhatsApp message with their payment screenshot + HWID.</li>
             <li>You log into this admin page (/admin).</li>
-            <li>Enter the customer's HWID + email + name (from WhatsApp message).</li>
+            <li>Enter the customer&apos;s HWID + email + name (from WhatsApp message).</li>
             <li>Pick the tier (Ordinary UGX 150k OR Premium UGX 300k) based on what they paid.</li>
-            <li>Click "Generate License + Email Customer".</li>
+            <li>Click &quot;Generate License + Email Customer&quot;.</li>
             <li>The system generates a license key, saves it to Supabase, AND emails it to the customer automatically.</li>
             <li>Customer receives the license key + activation instructions in their email.</li>
             <li>Customer downloads the desktop app + activates with the license key.</li>
           </ol>
           <p style={{ margin: '16px 0 0', color: '#8fb3c9' }}>
-            <strong>Note:</strong> The HWID comes from the customer's device — they need to either:
+            <strong>Note:</strong> The HWID comes from the customer&apos;s device — they need to either:
           </p>
           <ul style={{ margin: '8px 0 0 20px', color: '#8fb3c9' }}>
-            <li>Visit the website, click "Subscribe", and copy the HWID shown on the form</li>
+            <li>Visit the website, click &quot;Subscribe&quot;, and copy the HWID shown on the form</li>
             <li>OR open the desktop app and check the Activation page (shows their HWID)</li>
             <li>OR run <code style={{ background: '#0c273d', padding: '2px 6px', borderRadius: 4 }}>node generate-key.js &lt;hwid&gt; &lt;PREM|ORD&gt; &lt;email&gt;</code> on their PC (which generates + emails the license directly from their device)</li>
           </ul>

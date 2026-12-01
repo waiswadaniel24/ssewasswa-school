@@ -126,7 +126,7 @@ export default function OPD() {
   return (
     <div style={{ background: C.bg, minHeight: '100vh', color: C.text, padding: '32px', boxSizing: 'border-box' }}>
       <h1 style={{ color: C.green, fontSize: '26px', fontWeight: 700, marginBottom: '6px' }}>🏥 OPD — Outpatient Department (Form 003)</h1>
-      <p style={{ color: C.muted, fontSize: '14px', marginBottom: '20px' }}>New Visit · Today's Queue · Visit History</p>
+      <p style={{ color: C.muted, fontSize: '14px', marginBottom: '20px' }}>New Visit · Today&apos;s Queue · Visit History</p>
 
       {msg && <div style={{ padding: '12px 16px', background: msg.includes('✅') || msg.includes('🗑️') ? 'rgba(11,128,67,0.18)' : 'rgba(211,47,47,0.18)', border: `1px solid ${msg.includes('✅') || msg.includes('🗑️') ? C.green : C.red}`, borderRadius: '8px', marginBottom: '16px', color: C.text, fontSize: '14px' }}>{msg}</div>}
 
@@ -198,11 +198,11 @@ export default function OPD() {
               <ul style={{ color: C.muted, fontSize: '13px', lineHeight: 1.8, paddingLeft: '20px' }}>
                 <li>Capture complaint, vitals, and ICD-10 diagnosis.</li>
                 <li>Prescription field should include drug + dose + frequency + duration.</li>
-                <li>Today's visits show on the queue tab for clinician follow-up.</li>
+                <li>Today&apos;s visits show on the queue tab for clinician follow-up.</li>
                 <li>History tab is searchable by name, complaint, diagnosis, or ID.</li>
               </ul>
               <div style={{ marginTop: '12px', padding: '12px', background: C.cardAlt, border: `1px solid ${C.border}`, borderRadius: '8px' }}>
-                <div style={{ fontSize: '11px', color: C.muted, textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.4px', marginBottom: '6px' }}>Today's Queue</div>
+                <div style={{ fontSize: '11px', color: C.muted, textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.4px', marginBottom: '6px' }}>Today&apos;s Queue</div>
                 <div style={{ color: C.text, fontSize: '15px' }}>{stats.today} visit(s) registered today</div>
               </div>
             </div>
@@ -212,7 +212,7 @@ export default function OPD() {
 
       {tab === 'today' && (
         <div style={cardStyle}>
-          <div style={headerStyle}>Today's Visits ({todaysVisits.length}) — {todayStr()}</div>
+          <div style={headerStyle}>Today&apos;s Visits ({todaysVisits.length}) — {todayStr()}</div>
           <div style={{ ...bodyStyle, overflowX: 'auto' }}>
             {todaysVisits.length === 0
               ? <p style={{ textAlign: 'center', color: C.muted, padding: '30px 10px' }}>No visits registered today yet. Add your first visit above.</p>
